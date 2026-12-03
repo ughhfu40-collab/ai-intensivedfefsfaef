@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>TriTerm</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: тёмная «шапка-доска» с живым примером EN→RU→KZ, под ней узкая учебная колонка с тремя вкладками.
+   Цвета из флага Казахстана: небесно-голубой (EN) и солнечно-золотой (KZ), глубокий сине-зелёный — основа. */
+:root{
+  --bg:#EEF4F5; --surface:#FFFFFF; --sunk:#E2ECEE; --ink:#0C2630; --ink-2:#4A6670; --ink-3:#4F6972;
+  --hero-a:#06303A; --hero-b:#0A5563; --on-hero:#F2FBFC; --on-hero-2:rgba(242,251,252,.72);
+  --sky:#00728A; --sky-soft:#D6F1F6; --sun:#C98F00; --sun-soft:#FFF1C7; --kz:#855600; --ru:#1D4E89; --ru-soft:#DDE8F7;
+  --primary:#0A6E80; --on-primary:#FFFFFF;
+  --ok:#17773A; --ok-soft:#DCF3E3; --bad:#B42318; --bad-soft:#FDE4E1;
+  --shadow:0 1px 2px rgba(12,38,48,.06),0 4px 14px rgba(12,38,48,.08);
+  --shadow-lift:0 2px 4px rgba(12,38,48,.08),0 12px 28px rgba(12,38,48,.14);
+  --display:"Unbounded","Inter",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#081A20; --surface:#10262E; --sunk:#0C2027; --ink:#E6F2F4; --ink-2:#A3BCC3; --ink-3:#8BA6AE;
+  --hero-a:#04161B; --hero-b:#0A3D48; --on-hero:#F2FBFC; --on-hero-2:rgba(242,251,252,.7);
+  --sky:#3CCBE3; --sky-soft:#0E3A44; --sun:#F6C343; --sun-soft:#3A2F10; --kz:#F6C343; --ru:#9DBCF0; --ru-soft:#1A2D4A;
+  --primary:#2BBAD0; --on-primary:#04232A;
+  --ok:#6BD392; --ok-soft:#123522; --bad:#FF8B7E; --bad-soft:#3D1915;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.4);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#081A20; --surface:#10262E; --sunk:#0C2027; --ink:#E6F2F4; --ink-2:#A3BCC3; --ink-3:#8BA6AE;
+  --hero-a:#04161B; --hero-b:#0A3D48; --on-hero:#F2FBFC; --on-hero-2:rgba(242,251,252,.7);
+  --sky:#3CCBE3; --sky-soft:#0E3A44; --sun:#F6C343; --sun-soft:#3A2F10; --kz:#F6C343; --ru:#9DBCF0; --ru-soft:#1A2D4A;
+  --primary:#2BBAD0; --on-primary:#04232A;
+  --ok:#6BD392; --ok-soft:#123522; --bad:#FF8B7E; --bad-soft:#3D1915;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+  --shadow-lift:0 2px 4px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.4);
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.inner{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* ---------- Шапка ---------- */
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:30px;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(254,197,12,.18) 0%,transparent 45%),linear-gradient(160deg,var(--hero-a),var(--hero-b));color:var(--on-hero);overflow:hidden}
+.hero .inner{display:grid;gap:18px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo b{color:#FEC50C;font-weight:700}
+.pill{font:600 11px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.1);color:var(--on-hero-2)}
+.hero h1{font-family:var(--display);font-weight:500;font-size:clamp(24px,5.4vw,38px);line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance;max-width:20ch}
+.hero p{margin:0;color:var(--on-hero-2);max-width:56ch}
+.ticker{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;max-width:620px}
+.tk{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);min-width:0;min-height:76px;justify-content:center;transition:transform .4s,background .4s}
+.tk small{font:700 10px var(--body);letter-spacing:.12em;color:var(--on-hero-2)}
+.tk span{font-weight:600;font-size:clamp(13px,3.6vw,17px);line-height:1.25;overflow-wrap:anywhere}
+@media (max-width:520px){
+  .ticker{grid-template-columns:1fr;gap:6px}
+  .arrow{display:none}
+  .tk{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:12px;min-height:0;padding:9px 12px}
+  .tk small{width:20px;flex:none}
+  .tk span{font-size:16px;overflow-wrap:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+.tk.on{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.tk.en span{color:#7FE3F2} .tk.kz span{color:#FEC50C}
+.arrow{align-self:center;color:var(--on-hero-2)}
+
+/* ---------- Вкладки ---------- */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;margin-top:-22px}
+.tabs .inner{display:flex}
+.seg{display:flex;gap:4px;width:100%;padding:5px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-lift)}
+.seg button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;color:var(--ink-2);font-weight:600;font-size:15px;padding:11px 6px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.seg button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.count{min-width:20px;padding:0 6px;border-radius:10px;background:var(--sun);color:#1B1400;font-size:12px;line-height:20px;font-variant-numeric:tabular-nums}
+.count.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.35)}}
+
+main{padding-block:20px 48px}
+main .inner{display:flex;flex-direction:column;gap:18px}
+.panel{display:flex;flex-direction:column;gap:18px}
+
+/* ---------- Ввод ---------- */
+.composer{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;gap:14px}
+.lbl{font-weight:600;font-size:14px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;border:0;background:var(--sunk);color:var(--ink-2);border-radius:999px;padding:9px 14px;font-weight:500;font-size:14px;cursor:pointer;transition:background .2s,color .2s}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+textarea{width:100%;min-height:140px;resize:vertical;border:0;border-radius:12px;padding:14px;font:15px/1.55 var(--body);background:var(--sunk);color:var(--ink);box-shadow:inset 0 2px 3px rgba(12,38,48,.06)}
+textarea::placeholder{color:var(--ink-3)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.meta .chars{font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:46px;border:0;border-radius:12px;padding:13px 20px;font-weight:600;font-size:15px;cursor:pointer;background:var(--primary);color:var(--on-primary);box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .12s,box-shadow .2s,opacity .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(10,110,128,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--sunk)}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.link{border:0;background:none;color:var(--primary);font-weight:600;font-size:14px;cursor:pointer;padding:6px 2px;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.status{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--sky-soft);font-size:14px}
+.status.warn{background:var(--sun-soft)} .status.err{background:var(--bad-soft)}
+
+/* ---------- Карточки терминов ---------- */
+.reshead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.reshead h2{font-family:var(--display);font-weight:500;font-size:20px;margin:0;letter-spacing:-.01em}
+.reshead h2 em{font-style:normal;color:var(--ink-3)}
+.tag{font:600 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--sun-soft);color:var(--ink)}
+.tag.ai{background:var(--sky-soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;gap:12px;min-width:0;animation:rise .45s both;animation-delay:calc(var(--i,0) * 55ms);transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow-lift);transform:translateY(-2px)}
+@keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.term{display:flex;align-items:center;gap:8px;min-width:0}
+.term h3{font-family:var(--display);font-weight:500;font-size:19px;color:var(--sky);margin:0;overflow-wrap:anywhere;letter-spacing:-.01em}
+.say{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:var(--sky-soft);color:var(--sky);cursor:pointer;display:grid;place-items:center}
+.say svg{width:15px;height:15px}
+.say.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--sky-soft)}}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.lng{display:inline-flex;align-items:baseline;gap:7px;padding:6px 10px;border-radius:10px;font-weight:600;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.lng small{font:700 10px var(--body);letter-spacing:.1em;opacity:.7}
+.lng.ru{background:var(--ru-soft);color:var(--ru)} .lng.kz{background:var(--sun-soft);color:var(--kz)}
+.expl{margin:0;color:var(--ink)}
+.ex{margin:0;font-size:14px;color:var(--ink-2);padding-left:12px;position:relative}
+.ex::before{content:"";position:absolute;left:0;top:.35em;bottom:.35em;width:3px;border-radius:2px;background:var(--sunk)}
+.save{flex:none;min-height:40px;border:0;background:var(--sunk);color:var(--ink);border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+.save:active{transform:scale(.95)}
+.save[aria-pressed="true"]{background:var(--ok-soft);color:var(--ok)}
+.subj{font-size:12px;color:var(--ink-3);margin:0}
+
+/* скелетон, пока AI думает */
+.skel{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;gap:12px}
+.bar-s{height:14px;border-radius:7px;background:linear-gradient(90deg,var(--sunk) 25%,var(--bg) 50%,var(--sunk) 75%);background-size:300% 100%;animation:shim 1.3s infinite}
+@keyframes shim{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ---------- Словарь ---------- */
+.toolbar{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;display:grid;gap:12px}
+.search{width:100%;border:0;border-radius:12px;padding:12px 14px;font:15px var(--body);background:var(--sunk);color:var(--ink)}
+.modes{display:flex;gap:6px}
+.note{margin:0;font-size:13px;color:var(--ink-3)}
+.empty{text-align:center;padding:36px 18px;background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);color:var(--ink-2)}
+.empty b{display:block;font-family:var(--display);font-weight:500;color:var(--ink);font-size:18px;margin-bottom:6px}
+
+/* карточки-перевёртыши */
+.flip{perspective:1000px;min-height:190px;cursor:pointer;border:0;background:none;padding:0;text-align:left;animation:rise .45s both;animation-delay:calc(var(--i,0) * 55ms)}
+.flip .in{position:relative;width:100%;height:100%;min-height:190px;transition:transform .55s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.flip.turned .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;justify-content:center;gap:10px;background:var(--surface)}
+.face.front{align-items:center;text-align:center}
+.face.front h3{font-family:var(--display);font-weight:500;font-size:22px;color:var(--sky);margin:0;overflow-wrap:anywhere}
+.face.front small{color:var(--ink-3);font-size:13px}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--surface),var(--sunk))}
+.face.back p{margin:0;font-size:14px}
+@media (prefers-reduced-motion:reduce){.flip .in{transition:none}.card,.flip{animation:none}.bar-s{animation:none}}
+
+/* ---------- Тест ---------- */
+.quiz{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;display:grid;gap:16px}
+.qtop{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.dots{display:flex;gap:6px}
+.dot{width:26px;height:6px;border-radius:3px;background:var(--sunk);transition:background .3s}
+.dot.ok{background:var(--ok)} .dot.no{background:var(--bad)} .dot.cur{background:var(--primary)}
+.kind{font:700 11px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--primary)}
+.qtext{font-family:var(--display);font-weight:500;font-size:clamp(19px,4.4vw,24px);line-height:1.3;margin:0;overflow-wrap:anywhere;letter-spacing:-.01em}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:var(--sunk);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.4;cursor:pointer;transition:background .2s,transform .15s}
+.opt:hover:not(:disabled){transform:translateX(3px)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:7px;background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--ink-2)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--ok-soft);color:var(--ink)} .opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{background:var(--bad-soft);animation:shake .35s} .opt.wrong .k{background:var(--bad);color:#fff}
+.opt.dim{opacity:.55}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{padding:14px 16px;border-radius:12px;background:var(--sky-soft);font-size:14px;animation:rise .3s both}
+.fb.no{background:var(--sun-soft)}
+.result{display:grid;justify-items:center;text-align:center;gap:8px;padding:10px 0}
+.ring{width:140px;height:140px}
+.ring circle{fill:none;stroke-width:12}
+.ring .track{stroke:var(--sunk)} .ring .val{stroke:var(--primary);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
+.ring text{font-family:var(--display);font-weight:700;font-size:30px;fill:var(--ink)}
+.result h3{font-family:var(--display);font-weight:500;font-size:20px;margin:6px 0 0}
+.result p{margin:0;color:var(--ink-2);max-width:40ch}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
+
+/* ---------- Фото страницы ---------- */
+.photo{display:inline-flex;align-items:center;gap:8px}
+.photo svg{width:18px;height:18px}
+
+/* ---------- Живой текст с подсветкой ---------- */
+.passage{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;display:grid;gap:10px}
+.passage .lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.passage .lbl span{font-weight:500;color:var(--ink-3);font-size:13px}
+.ptext{margin:0;font-size:16px;line-height:1.85;color:var(--ink-2)}
+.mark{border:0;font:inherit;color:var(--ink);background:var(--sky-soft);border-radius:6px;padding:1px 4px;cursor:pointer;font-weight:600;box-shadow:inset 0 -2px 0 var(--sky);transition:background .2s}
+.mark:hover,.mark.sel{background:var(--sun-soft);box-shadow:inset 0 -2px 0 var(--sun)}
+.pop{padding:12px 14px;border-radius:12px;background:var(--sunk);display:grid;gap:8px;animation:rise .25s both}
+.pop .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pop b{font-family:var(--display);font-weight:500;color:var(--sky)}
+.pop p{margin:0;font-size:14px}
+.card.flash{animation:flash 1.2s}
+@keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 3px var(--sun),var(--shadow-lift)}}
+
+/* ---------- Повторение ---------- */
+.due{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border-radius:var(--r);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:var(--on-hero)}
+.due b{font-family:var(--display);font-weight:500;font-size:18px;display:block}
+.due span{color:var(--on-hero-2);font-size:14px}
+.due .btn{background:#FEC50C;color:#1B1400}
+.lvl{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+.lvl i{width:8px;height:8px;border-radius:2px;background:var(--sunk)}
+.lvl i.on{background:var(--ok)}
+
+/* ---------- Спроси AI про термин ---------- */
+.askbtn{justify-self:start;border:0;background:none;color:var(--primary);font-weight:600;font-size:14px;cursor:pointer;padding:10px 0;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.askbtn svg{width:16px;height:16px}
+.ask{display:grid;gap:10px;padding:14px;border-radius:12px;background:var(--sunk);animation:rise .25s both}
+.ask .chips .chip{background:var(--surface)}
+.ask form{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;border:0;border-radius:10px;padding:12px;font:15px var(--body);background:var(--surface);color:var(--ink);min-height:44px}
+.ask .btn{padding:10px 16px}
+.answer{margin:0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer.wait{color:var(--ink-3)}
+
+/* ---------- Прогресс ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;display:grid;gap:2px;min-width:0}
+.stat b{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat span{font-size:13px;color:var(--ink-3)}
+.stat.hot b{color:var(--kz)}
+.keys{font-size:12px;color:var(--ink-3);text-align:center;margin:0}
+.keys kbd{font:600 11px var(--body);padding:2px 6px;border-radius:5px;background:var(--sunk);color:var(--ink-2)}
+@media (hover:none){.keys{display:none}}
+
+/* ---------- Тост ---------- */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:500;box-shadow:var(--shadow-lift);transition:transform .25s,opacity .25s;z-index:30;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+footer{padding-block:0 32px;text-align:center;color:var(--ink-3);font-size:13px}
+</style>
+
+<header class="hero">
+  <div class="inner">
+    <div class="brand"><div class="logo">Tri<b>Term</b></div><span class="pill">для НИШ</span></div>
+    <h1>Учебник на английском — смысл на родном языке</h1>
+    <p>Вставь абзац по физике, химии, биологии или информатике. AI найдёт термины и объяснит каждый на русском и казахском, простыми словами и с примером.</p>
+    <div class="ticker" aria-hidden="true">
+      <div class="tk en"><small>EN</small><span id="tkEn">momentum</span></div><span class="arrow">→</span>
+      <div class="tk ru"><small>RU</small><span id="tkRu">импульс</span></div><span class="arrow">→</span>
+      <div class="tk kz"><small>KZ</small><span id="tkKz">дене импульсі</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs"><div class="inner">
+  <nav class="seg" role="tablist" aria-label="Разделы">
+    <button role="tab" id="tab-parse" aria-selected="true" data-tab="parse">Разбор</button>
+    <button role="tab" id="tab-dict" aria-selected="false" data-tab="dict">Словарь <span class="count" id="dictCount">0</span></button>
+    <button role="tab" id="tab-quiz" aria-selected="false" data-tab="quiz">Тест</button>
+  </nav>
+</div></div>
+
+<main><div class="inner">
+  <!-- РАЗБОР -->
+  <section class="panel" id="panel-parse" role="tabpanel" aria-labelledby="tab-parse">
+    <div class="composer">
+      <span class="lbl" id="subjLbl">Предмет</span>
+      <div class="chips" id="subjects" role="group" aria-labelledby="subjLbl"></div>
+      <label class="lbl" for="src">Абзац из учебника на английском</label>
+      <textarea id="src" placeholder="Вставь сюда абзац, например: When two objects collide, the total momentum…"></textarea>
+      <div class="meta"><span>Примеры: <span id="sampleBtns"></span></span><span class="chars" id="chars">0 / 3000</span></div>
+      <div class="actions">
+        <button class="btn" id="go">Разобрать термины</button>
+        <button class="btn sec photo" id="photoBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Фото страницы</button>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+        <button class="btn sec" id="stop" hidden>Остановить</button>
+        <button class="link" id="clear" type="button">Очистить</button>
+      </div>
+      <div id="status" class="status" role="status" hidden></div>
+    </div>
+
+    <div id="skeleton" class="cards" hidden></div>
+
+    <div id="result" class="panel" hidden>
+      <div class="reshead"><h2 id="resTitle">Термины</h2><span id="resTag" class="tag">Готовый пример</span></div>
+      <div class="passage" id="passage" hidden>
+        <div class="lbl">Живой текст <span>Нажми на подсвеченный термин</span></div>
+        <p class="ptext" id="ptext"></p>
+        <div id="pop" hidden></div>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div class="actions">
+        <button class="btn" id="quizFromResult">Проверить себя</button>
+        <button class="btn sec" id="saveAll">Добавить все в словарь</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- СЛОВАРЬ -->
+  <section class="panel" id="panel-dict" role="tabpanel" aria-labelledby="tab-dict" hidden>
+    <div class="stats" id="stats">
+      <div class="stat"><b id="stTotal">0</b><span>в словаре</span></div>
+      <div class="stat"><b id="stLearned">0</b><span>выучено</span></div>
+      <div class="stat hot"><b id="stStreak">0</b><span id="stStreakL">дней подряд</span></div>
+    </div>
+    <div class="due" id="dueBox" hidden>
+      <div><b id="dueTitle">Повторить сегодня</b><span>Интервальное повторение: термин возвращается через 1, 3, 7, 14 и 30 дней</span></div>
+      <button class="btn" id="dueGo">Повторить</button>
+    </div>
+    <div class="toolbar">
+      <input type="search" class="search" id="dictSearch" placeholder="Поиск на любом из трёх языков" aria-label="Поиск по словарю">
+      <div class="chips" id="dictFilter"></div>
+      <div class="modes" role="group" aria-label="Вид">
+        <button class="chip" id="modeList" aria-pressed="true">Список</button>
+        <button class="chip" id="modeFlip" aria-pressed="false">Карточки</button>
+      </div>
+      <p class="note" id="storeNote"></p>
+    </div>
+    <div class="cards" id="dictCards"></div>
+    <div class="actions" id="dictActions"><button class="btn sec" id="quizFromDict">Тест по всему словарю</button><button class="link" id="exportBtn" hidden>Скачать для Quizlet / Anki</button></div>
+  </section>
+
+  <!-- ТЕСТ -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+    <div class="quiz" id="quizBox"></div>
+  </section>
+</div></main>
+
+<footer><div class="inner">TriTerm · AI Startup Challenge · НИШ</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Готовые примеры (работают без AI) ---------- */
+const SUBJECTS = ["Физика", "Химия", "Биология", "Информатика"];
+const SAMPLES = {
+  "Физика": {
+    text: "When two objects collide, the total momentum of the system is conserved, provided no external force acts on it. In an elastic collision, kinetic energy is also conserved, while in an inelastic collision part of the kinetic energy is converted into thermal energy. The impulse of a force equals the change in momentum of the object.",
+    terms: [
+      ["momentum","импульс","дене импульсі","Масса тела, умноженная на его скорость. Показывает, насколько трудно остановить движущееся тело.","Грузовик на той же скорости остановить труднее, чем велосипед: у него больше импульс."],
+      ["collision","столкновение","соқтығысу","Удар тел друг о друга, при котором они обмениваются импульсом.","Один бильярдный шар бьёт другой."],
+      ["conserved","сохраняется","сақталады","Величина не меняется: сколько было до события, столько и осталось после.","Общий импульс шаров до удара и после удара одинаковый."],
+      ["external force","внешняя сила","сыртқы күш","Сила, которая действует на систему снаружи, а не между её телами.","Трение шаров о стол — внешняя сила для системы «два шара»."],
+      ["elastic collision","упругое столкновение","серпімді соқтығысу","Удар, после которого сохраняется и импульс, и кинетическая энергия: тела отскакивают без потерь.","Почти так сталкиваются стальные шарики в «колыбели Ньютона»."],
+      ["inelastic collision","неупругое столкновение","серпімсіз соқтығысу","Удар, при котором часть энергии уходит в тепло или деформацию.","Комок пластилина прилипает к стене и не отскакивает."],
+      ["kinetic energy","кинетическая энергия","кинетикалық энергия","Энергия движения. Зависит от массы и от квадрата скорости.","Если скорость машины вырастет в 2 раза, кинетическая энергия вырастет в 4 раза."],
+      ["thermal energy","тепловая энергия","жылу энергиясы","Энергия хаотичного движения частиц вещества; от неё зависит температура.","После удара молотком гвоздь становится тёплым."],
+      ["impulse of a force","импульс силы","күш импульсі","Сила, умноженная на время её действия. Равен изменению импульса тела.","Подушка безопасности удлиняет время удара, поэтому сила на человека меньше."]
+    ]
+  },
+  "Химия": {
+    text: "In a redox reaction, the oxidising agent gains electrons and is reduced, while the reducing agent loses electrons and is oxidised. A catalyst increases the rate of reaction by lowering the activation energy, but it is not used up in the reaction.",
+    terms: [
+      ["redox reaction","окислительно-восстановительная реакция","тотығу-тотықсыздану реакциясы","Реакция, в которой одни частицы отдают электроны, а другие их принимают.","Ржавление железа: железо отдаёт электроны кислороду."],
+      ["oxidising agent","окислитель","тотықтырғыш","Вещество, которое забирает электроны у другого вещества.","Кислород — окислитель, когда горит дерево."],
+      ["reducing agent","восстановитель","тотықсыздандырғыш","Вещество, которое отдаёт свои электроны другому.","Углерод (кокс) — восстановитель при выплавке железа из руды."],
+      ["reduction","восстановление","тотықсыздану","Процесс, при котором частица получает электроны.","Ион меди Cu²⁺ получает 2 электрона и становится металлической медью."],
+      ["oxidation","окисление","тотығу","Процесс, при котором частица теряет электроны.","Цинк отдаёт 2 электрона и становится ионом Zn²⁺."],
+      ["catalyst","катализатор","катализатор","Вещество, которое ускоряет реакцию, но само в ней не расходуется.","Катализатор в выхлопной системе машины обезвреживает газы."],
+      ["rate of reaction","скорость реакции","реакция жылдамдығы","Насколько быстро расходуются реагенты или появляются продукты.","Таблетка в горячей воде растворяется быстрее, чем в холодной."],
+      ["activation energy","энергия активации","активтендіру энергиясы","Минимальная энергия, которая нужна частицам, чтобы реакция началась.","Спичку надо чиркнуть, чтобы она загорелась: трение даёт энергию активации."]
+    ]
+  },
+  "Биология": {
+    text: "During photosynthesis, chlorophyll in the chloroplasts absorbs light energy, which is used to convert carbon dioxide and water into glucose. Oxygen is released as a by-product. Enzymes control each step, and their activity depends on temperature and pH.",
+    terms: [
+      ["photosynthesis","фотосинтез","фотосинтез","Процесс, при котором растение из света, углекислого газа и воды делает глюкозу.","Лист на солнце «готовит» себе еду и выделяет кислород."],
+      ["chlorophyll","хлорофилл","хлорофилл","Зелёный пигмент растений, который поглощает свет.","Осенью хлорофилл разрушается, и листья желтеют."],
+      ["chloroplast","хлоропласт","хлоропласт","Органоид клетки растения, в котором идёт фотосинтез.","Под микроскопом видны зелёные точки в клетках листа — это хлоропласты."],
+      ["carbon dioxide","углекислый газ","көмірқышқыл газы","Газ CO₂. Растения берут его из воздуха для фотосинтеза.","Мы выдыхаем углекислый газ, а комнатные цветы его поглощают."],
+      ["glucose","глюкоза","глюкоза","Простой сахар, главный источник энергии для клеток.","Виноградный сахар в изюме — это глюкоза."],
+      ["by-product","побочный продукт","жанама өнім","То, что получается в процессе, но не является его главной целью.","Кислород — побочный продукт фотосинтеза, а нам он нужен для дыхания."],
+      ["enzyme","фермент","фермент","Белок, который ускоряет реакции в организме.","Фермент слюны начинает расщеплять крахмал хлеба прямо во рту."]
+    ]
+  },
+  "Информатика": {
+    text: "An algorithm is a finite sequence of instructions. A variable stores a value that can change while the program runs. A loop repeats a block of code while a condition is true, and recursion is when a function calls itself.",
+    terms: [
+      ["algorithm","алгоритм","алгоритм","Конечная последовательность шагов, которая решает задачу.","Рецепт плова — это алгоритм."],
+      ["variable","переменная","айнымалы","Именованное место в памяти, где хранится значение, которое может меняться.","score = 0, а после каждого гола score увеличивается на 1."],
+      ["loop","цикл","цикл","Повторение блока кода несколько раз.","Вывести числа от 1 до 100 одной строкой кода в цикле."],
+      ["condition","условие","шарт","Проверка, которая даёт «истина» или «ложь» и решает, что делать дальше.","if balance >= price: покупка проходит."],
+      ["function","функция","функция","Именованный блок кода, который выполняет одну задачу и может вызываться много раз.","Функция average(list) считает средний балл."],
+      ["recursion","рекурсия","рекурсия","Когда функция вызывает саму себя для более простой версии задачи.","Факториал: 5! = 5 × 4!, а 4! = 4 × 3! и так далее."]
+    ]
+  }
+};
+const toTerm = (a, subject) => ({ term: a[0], ru: a[1], kz: a[2], explanation: a[3], example: a[4], subject });
+const ALL_SAMPLE_TERMS = SUBJECTS.flatMap(s => SAMPLES[s].terms.map(a => toTerm(a, s)));
+
+/* ---------- Состояние ---------- */
+let subject = "Физика";
+let current = { terms: [], subject: "Физика", isSample: true };
+let dict = new Map();
+let store = null;
+let sample = null, tts = null, downloads = null, imgCaps = null;
+let ctl = null;
+const keyOf = t => (t.subject + "::" + t.term).toLowerCase();
+
+/* ---------- Тост ---------- */
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2000); }
+
+/* ---------- Бегущий пример в шапке ---------- */
+(function ticker() {
+  if (reduced) return;
+  const pool = ALL_SAMPLE_TERMS.filter(t => t.term !== t.kz && t.term.length < 18 && t.kz.length < 22 && t.ru.length < 24);
+  let i = 0;
+  const tks = [...document.querySelectorAll(".tk")];
+  setInterval(() => {
+    if (document.hidden) return;
+    i = (i + 1) % pool.length; const t = pool[i];
+    $("#tkEn").textContent = t.term; $("#tkRu").textContent = t.ru; $("#tkKz").textContent = t.kz;
+    tks.forEach((k, j) => setTimeout(() => { k.classList.add("on"); setTimeout(() => k.classList.remove("on"), 380); }, j * 140));
+  }, 2800);
+})();
+
+/* ---------- Вкладки ---------- */
+const tabs = [...document.querySelectorAll(".seg [role=tab]")];
+function showTab(name) {
+  tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  ["parse", "dict", "quiz"].forEach(n => { $("#panel-" + n).hidden = n !== name; });
+  if (name === "dict") renderDict();
+  if (name === "quiz" && !quiz) renderQuizStart();
+}
+tabs.forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+/* ---------- Предметы и примеры ---------- */
+function renderSubjects() {
+  const box = $("#subjects"); box.replaceChildren();
+  SUBJECTS.forEach(s => {
+    const b = el("button", "chip", s); b.type = "button";
+    b.setAttribute("aria-pressed", String(s === subject));
+    b.onclick = () => { subject = s; renderSubjects(); };
+    box.append(b);
+  });
+  const sb = $("#sampleBtns"); sb.replaceChildren();
+  SUBJECTS.forEach((s, i) => {
+    const b = el("button", "link", s); b.type = "button";
+    b.onclick = () => { subject = s; renderSubjects(); $("#src").value = SAMPLES[s].text; updateChars(); showSample(s); setStatus(null); };
+    sb.append(b); if (i < SUBJECTS.length - 1) sb.append(document.createTextNode(" · "));
+  });
+}
+function showSample(s) { current = { terms: SAMPLES[s].terms.map(a => toTerm(a, s)), subject: s, isSample: true, text: SAMPLES[s].text }; renderResult(); }
+function updateChars() { const n = $("#src").value.length; const c = $("#chars"); c.textContent = n + " / 3000"; c.style.color = n > 3000 ? "var(--bad)" : ""; }
+$("#src").addEventListener("input", updateChars);
+$("#clear").onclick = () => { $("#src").value = ""; updateChars(); $("#src").focus(); setStatus(null); };
+
+/* ---------- Статус ---------- */
+function setStatus(kind, text) {
+  const st = $("#status");
+  if (!kind) { st.hidden = true; st.textContent = ""; return; }
+  st.hidden = false; st.className = "status" + (kind === "info" ? "" : " " + kind); st.textContent = text;
+}
+
+/* ---------- Озвучка ---------- */
+const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+function sayBtn(word) {
+  if (!tts) return null;
+  const b = el("button", "say"); b.type = "button"; b.innerHTML = SPK; b.setAttribute("aria-label", "Произнести " + word);
+  b.onclick = async e => {
+    e.stopPropagation(); document.querySelectorAll(".say.on").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    try { await tts.speak(word, { language: "en", rate: 0.9 }); } catch (err) { if (err && err.code === "not_granted") { tts = null; toast("Озвучка выключена"); } }
+    b.classList.remove("on");
+  };
+  return b;
+}
+
+/* ---------- Карточка термина ---------- */
+function termCard(t, i, opts = {}) {
+  const c = el("article", "card"); c.style.setProperty("--i", i);
+  const top = el("div", "top");
+  const tm = el("div", "term"); tm.append(el("h3", null, t.term)); const sb = sayBtn(t.term); if (sb) tm.append(sb);
+  top.append(tm);
+  const k = keyOf(t);
+  const b = el("button", "save"); b.type = "button";
+  const paint = () => { const s = dict.has(k); if (opts.remove) { b.textContent = "Удалить"; } else { b.textContent = s ? "✓ В словаре" : "+ В словарь"; b.setAttribute("aria-pressed", String(s)); } };
+  paint();
+  b.onclick = async () => {
+    if (opts.remove) { await removeTerm(t); toast("Удалено из словаря"); renderDict(); return; }
+    if (dict.has(k)) { await removeTerm(t); toast("Убрано из словаря"); } else { await saveTerm(t); toast("«" + t.term + "» в словаре"); }
+    paint();
+  };
+  top.append(b);
+  const langs = el("div", "langs");
+  const ru = el("span", "lng ru"); ru.append(el("small", null, "RU"), document.createTextNode(t.ru));
+  const kz = el("span", "lng kz"); kz.append(el("small", null, "KZ"), document.createTextNode(t.kz));
+  langs.append(ru, kz);
+  c.append(top, langs, el("p", "expl", t.explanation));
+  if (t.example) c.append(el("p", "ex", t.example));
+  if (sample) {
+    const ab = el("button", "askbtn"); ab.type = "button";
+    ab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>';
+    ab.append(document.createTextNode("Спросить AI про термин"));
+    ab.onclick = () => { ab.remove(); c.append(askBox(t)); };
+    c.append(ab);
+  }
+  if (opts.showSubject) { const p = el("p", "subj", t.subject + " · выучено"); p.append(levelDots(t.box)); c.append(p); }
+  return c;
+}
+/* ---------- Спроси AI: вопрос про конкретный термин ---------- */
+const QUICK = ["Объясни ещё проще", "Объясни на казахском", "Дай задачу как на СОЧ", "Как запомнить?"];
+function askBox(t) {
+  const box = el("div", "ask");
+  const chips = el("div", "chips");
+  const form = el("form"); const inp = el("input"); inp.type = "text"; inp.placeholder = "Свой вопрос про «" + t.term + "»"; inp.maxLength = 300; inp.setAttribute("aria-label", "Вопрос про термин");
+  const send = el("button", "btn", "Спросить"); send.type = "submit";
+  form.append(inp, send);
+  const ans = el("p", "answer"); ans.hidden = true;
+  let busy = false;
+  const ask = async q => {
+    if (busy || !q.trim()) return; busy = true; send.disabled = true;
+    ans.hidden = false; ans.className = "answer wait"; ans.textContent = "Думаю…";
+    const prompt = "Ты дружелюбный репетитор для школьника НИШ (Казахстан), 16 лет. Термин из учебника по предмету «" + t.subject + "»: " + t.term +
+      " (рус.: " + t.ru + ", каз.: " + t.kz + "). Объяснение: " + t.explanation +
+      "\nВопрос ученика: " + q.trim() +
+      "\nОтветь коротко, до 90 слов, простым языком. Если просят на казахском — отвечай на казахском, иначе на русском. Если просят задачу — дай одну задачу с ответом. Без markdown-разметки.";
+    try {
+      await sample(prompt, { modelTier: "quick", onText: ({ text }) => { ans.className = "answer"; ans.textContent = text; } });
+      markActive();
+    } catch (e) {
+      const code = e && e.code;
+      ans.className = "answer";
+      ans.textContent = e && e.text ? e.text
+        : code === "not_granted" ? "Чтобы AI ответил, разреши странице обращаться к Claude."
+        : code === "rate_limited" ? "Слишком много вопросов подряд. Подожди минуту."
+        : "Не получилось ответить. Попробуй ещё раз.";
+    } finally { busy = false; send.disabled = false; }
+  };
+  QUICK.forEach(q => { const b = el("button", "chip", q); b.type = "button"; b.onclick = () => ask(q); chips.append(b); });
+  form.addEventListener("submit", e => { e.preventDefault(); ask(inp.value); });
+  box.append(chips, form, ans);
+  setTimeout(() => chips.firstChild && chips.firstChild.focus({ preventScroll: true }), 0);
+  return box;
+}
+
+/* ---------- Серия дней (храним только в этом браузере) ---------- */
+const DAYS_KEY = "triterm.days.v1";
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+let memDays = []; // если браузер не даёт хранить данные, серия считается хотя бы в пределах сессии
+function readDays() { try { const v = JSON.parse(localStorage.getItem(DAYS_KEY) || "null"); return Array.isArray(v) ? v : memDays; } catch { return memDays; } }
+function markActive() { const d = readDays().slice(); if (!d.includes(today())) { d.push(today()); memDays = d; try { localStorage.setItem(DAYS_KEY, JSON.stringify(d.slice(-400))); } catch {} } }
+function streak() {
+  const set = new Set(readDays()); let n = 0; const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate() - 1); // серия ещё жива, если вчера занимался
+  while (set.has(d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate())) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function renderResult() {
+  $("#result").hidden = current.terms.length === 0;
+  const h = $("#resTitle"); h.replaceChildren(document.createTextNode("Нашёл " + current.terms.length + " " + plural(current.terms.length, "термин", "термина", "терминов") + " "), el("em", null, "· " + current.subject));
+  const tag = $("#resTag"); tag.textContent = current.isSample ? "Готовый пример" : "Разобрал AI"; tag.className = "tag" + (current.isSample ? "" : " ai");
+  $("#cards").replaceChildren(...current.terms.map((t, i) => termCard(t, i)));
+  renderPassage();
+}
+
+/* ---------- Живой текст: термины подсвечены прямо в абзаце ---------- */
+function findMarks(text, terms) {
+  const lower = text.toLowerCase(), marks = [];
+  const isL = c => c != null && /[a-z]/i.test(c);
+  terms.map((t, i) => ({ q: t.term.toLowerCase(), i })).sort((a, b) => b.q.length - a.q.length).forEach(({ q, i }) => {
+    if (!q) return;
+    let from = 0, p;
+    while ((p = lower.indexOf(q, from)) >= 0) {
+      let end = p + q.length;
+      const suf = lower.slice(end).match(/^(es|ed|s|d)(?![a-z])/); // collisions, conserved
+      if (suf) end += suf[0].length;
+      if (!isL(text[p - 1]) && !isL(text[end]) && !marks.some(m => p < m[1] && end > m[0])) marks.push([p, end, i]);
+      from = p + q.length;
+    }
+  });
+  return marks.sort((a, b) => a[0] - b[0]);
+}
+function renderPassage() {
+  const box = $("#passage"), pt = $("#ptext"), pop = $("#pop");
+  const text = current.text || "";
+  pop.hidden = true; pop.replaceChildren();
+  const marks = text ? findMarks(text, current.terms) : [];
+  if (!marks.length) { box.hidden = true; pt.replaceChildren(); return; }
+  box.hidden = false; pt.replaceChildren();
+  let pos = 0;
+  for (const [s, e, i] of marks) {
+    if (s > pos) pt.append(document.createTextNode(text.slice(pos, s)));
+    const m = el("button", "mark", text.slice(s, e)); m.type = "button";
+    m.setAttribute("aria-label", text.slice(s, e) + ": " + current.terms[i].ru);
+    m.onclick = () => openPop(i, m);
+    pt.append(m); pos = e;
+  }
+  pt.append(document.createTextNode(text.slice(pos)));
+}
+function openPop(i, m) {
+  const t = current.terms[i], pop = $("#pop");
+  document.querySelectorAll(".mark.sel").forEach(x => x.classList.remove("sel")); m.classList.add("sel");
+  pop.hidden = false; pop.className = "pop"; pop.replaceChildren();
+  const ph = el("div", "ph"); const nm = el("div", "term"); nm.append(el("b", null, t.term)); const sb = sayBtn(t.term); if (sb) nm.append(sb);
+  const go = el("button", "link", "К карточке ↓"); go.onclick = () => { const c = $("#cards").children[i]; if (!c) return; c.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); };
+  ph.append(nm, go);
+  const langs = el("div", "langs");
+  const ru = el("span", "lng ru"); ru.append(el("small", null, "RU"), document.createTextNode(t.ru));
+  const kz = el("span", "lng kz"); kz.append(el("small", null, "KZ"), document.createTextNode(t.kz));
+  langs.append(ru, kz);
+  pop.append(ph, langs, el("p", null, t.explanation));
+}
+const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
+function showSkeleton(on) {
+  const s = $("#skeleton");
+  if (!on) { s.hidden = true; s.replaceChildren(); return; }
+  s.hidden = false; s.replaceChildren();
+  for (let i = 0; i < 4; i++) { const k = el("div", "skel"); [40, 70, 95, 80].forEach(w => { const b = el("div", "bar-s"); b.style.width = w + "%"; k.append(b); }); s.append(k); }
+}
+
+/* ---------- AI-разбор ---------- */
+function buildPrompt(text, subj) {
+  return [
+    "Ты помощник для школьников НИШ (Казахстан), которые изучают предмет «" + subj + "» на английском языке.",
+    "Ниже абзац из учебника. Найди в нём от 5 до 10 ключевых ПРЕДМЕТНЫХ терминов (научные понятия, не обычные слова). Словосочетания-термины бери целиком (например, \"kinetic energy\").",
+    "Для каждого термина дай:",
+    "- term: термин на английском, как в тексте, в начальной форме;",
+    "- ru: принятый школьный термин на русском;",
+    "- kz: принятый школьный научный термин на казахском, как в казахстанских учебниках (кириллицей). Если в казахском используется тот же международный термин, так и напиши;",
+    "- explanation: объяснение на русском для ученика 16 лет, 1–2 коротких предложения, без формул, если можно обойтись словами;",
+    "- example: короткий пример из жизни на русском, одно предложение.",
+    "Не выдумывай термины, которых нет в тексте.",
+    "Если текст не на английском, пустой или в нём нет учебных терминов, верни {\"error\": \"короткое объяснение на русском\"}.",
+    "Ответь ТОЛЬКО JSON без пояснений в формате: {\"terms\": [{\"term\":\"\",\"ru\":\"\",\"kz\":\"\",\"explanation\":\"\",\"example\":\"\"}]}",
+    "", "Текст:", "\"\"\"", text, "\"\"\""
+  ].join("\n");
+}
+const ERR = {
+  not_granted: "Чтобы AI разобрал твой текст, разреши странице обращаться к Claude. Пока можно посмотреть готовые примеры.",
+  rate_limited: "Слишком много запросов подряд. Подожди минуту и нажми ещё раз.",
+  prompt_too_large: "Текст слишком длинный. Вставь один абзац, до 3000 символов.",
+  invalid_json: "AI ответил в неожиданном формате. Нажми «Разобрать термины» ещё раз.",
+  refused: "AI не стал разбирать этот текст. Попробуй другой абзац из учебника.",
+  empty_completion: "AI не нашёл, что ответить. Попробуй абзац подлиннее.",
+  session_expired: "Сессия истекла. Обнови страницу и попробуй снова.",
+  sampling_disabled: "AI сейчас отключён для этой страницы. Можно посмотреть готовые примеры.",
+  upstream_error: "Связь с AI прервалась. Нажми «Разобрать термины» ещё раз."
+};
+const clean = v => String(v ?? "").trim().slice(0, 400);
+
+async function analyze() {
+  const text = $("#src").value.trim();
+  if (text.length < 40) { setStatus("warn", "Вставь абзац хотя бы из одного-двух предложений на английском."); return; }
+  if (text.length > 3000) { setStatus("warn", "Текст слишком длинный. Вставь один абзац, до 3000 символов."); return; }
+  if (!/[a-z]{3,}/i.test(text) || (text.match(/[а-яёәғқңөұүһі]/gi) || []).length > text.length * 0.3) {
+    setStatus("warn", "Похоже, текст не на английском. TriTerm разбирает абзацы из английских учебников."); return;
+  }
+  const s = SUBJECTS.find(x => SAMPLES[x].text === text);
+  if (s) { subject = s; renderSubjects(); showSample(s); setStatus(null); return; }
+  if (!sample) {
+    setStatus("warn", "AI работает, когда страница открыта в Claude под твоим аккаунтом. Здесь можно посмотреть готовые примеры: нажми «Физика», «Химия», «Биология» или «Информатика» выше.");
+    return;
+  }
+  await runAI(buildPrompt(text, subject), {}, text, "AI читает текст и ищет термины…");
+}
+
+// Общий запуск AI для текста и для фото
+async function runAI(prompt, extra, knownText, waitMsg) {
+  const subj = subject;
+  ctl = new AbortController();
+  $("#go").disabled = true; $("#photoBtn").disabled = true; $("#stop").hidden = false; $("#result").hidden = true; showSkeleton(true);
+  const t0 = Date.now();
+  setStatus("info", waitMsg);
+  const timer = setInterval(() => setStatus("info", waitMsg + " " + Math.round((Date.now() - t0) / 1000) + " с"), 1000);
+  try {
+    const data = await sample.json(prompt, { signal: ctl.signal, modelTier: "default", ...extra });
+    if (data && data.error) { setStatus("warn", clean(data.error)); $("#result").hidden = !current.terms.length; return; }
+    const arr = Array.isArray(data?.terms) ? data.terms : [];
+    const terms = arr.filter(x => x && typeof x === "object").map(x => ({ term: clean(x.term), ru: clean(x.ru), kz: clean(x.kz), explanation: clean(x.explanation), example: clean(x.example), subject: subj }))
+                     .filter(x => x.term && x.ru && x.kz && x.explanation).slice(0, 10);
+    if (!terms.length) { setStatus("warn", "AI не нашёл учебных терминов. Попробуй другой абзац или фото почётче."); $("#result").hidden = !current.terms.length; return; }
+    const text = knownText || String(data.text || "").slice(0, 3000);
+    if (!knownText && text) { $("#src").value = text; updateChars(); }
+    current = { terms, subject: subj, isSample: false, text }; markActive();
+    renderResult(); setStatus(null);
+    $("#result").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  } catch (e) {
+    $("#result").hidden = !current.terms.length;
+    if (e && e.code === "cancelled") setStatus(null);
+    else if (e && e.code === "image_rejected") setStatus("err", "Это фото не подошло. Сфотографируй страницу ровно и при хорошем свете.");
+    else setStatus("err", ERR[e && e.code] || "Не получилось разобрать. Попробуй ещё раз.");
+  } finally {
+    clearInterval(timer); showSkeleton(false); $("#go").disabled = false; $("#photoBtn").disabled = false; $("#stop").hidden = true; ctl = null;
+  }
+}
+
+/* ---------- Фото страницы учебника ---------- */
+function buildPhotoPrompt(subj) {
+  return buildPrompt("(текст на фото)", subj)
+    .replace("Ниже абзац из учебника.", "На фото страница учебника на английском. Сначала перепиши основной английский абзац с фото (до 1500 символов) в поле text, затем работай с ним.")
+    .replace("{\"terms\": [", "{\"text\": \"переписанный абзац\", \"terms\": [")
+    .replace("Если текст не на английском, пустой", "Если на фото нет английского учебного текста или его не прочитать")
+    .replace(/\n\nТекст:[\s\S]*$/, "");
+}
+$("#photoBtn").onclick = () => $("#photoInput").click();
+$("#photoInput").onchange = async () => {
+  const f = $("#photoInput").files && $("#photoInput").files[0];
+  $("#photoInput").value = "";
+  if (!f || !sample || !imgCaps) return;
+  if (imgCaps.mediaTypes && !imgCaps.mediaTypes.includes(f.type)) { setStatus("warn", "Нужна картинка в формате JPG или PNG."); return; }
+  if (imgCaps.maxInputBytes && f.size > imgCaps.maxInputBytes) { setStatus("warn", "Фото слишком большое. Сделай снимок поменьше или обрежь лишнее."); return; }
+  await runAI(buildPhotoPrompt(subject), { images: [f] }, null, "AI читает фото и ищет термины…");
+};
+$("#go").onclick = analyze;
+$("#stop").onclick = () => ctl && ctl.abort();
+
+/* ---------- Словарь: личное облако или браузер ---------- */
+const LS_KEY = "triterm.dict.v1";
+function lsRead() { try { return JSON.parse(localStorage.getItem(LS_KEY) || "[]"); } catch { return []; } }
+function lsWrite() { try { localStorage.setItem(LS_KEY, JSON.stringify([...dict.values()])); } catch {} }
+function makeLocalStore() {
+  lsRead().forEach(t => { if (t && t.term) dict.set(keyOf(t), t); });
+  return { kind: "local", save: async () => lsWrite(), remove: async () => lsWrite() };
+}
+async function makeCloudStore(db, uid) {
+  const col = db.collection("data/users/" + uid); // личная коллекция: видит только этот пользователь
+  const docId = t => {
+    const k = keyOf(t); let h = 0;
+    for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    const slug = String(t.term).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+    return "s" + Math.max(0, SUBJECTS.indexOf(t.subject)) + "-" + (slug || "t") + "-" + h.toString(36);
+  };
+  return new Promise(resolve => {
+    let first = true;
+    const done = setTimeout(() => { if (first) { first = false; resolve(null); } }, 10000);
+    col.onSnapshot(snap => {
+      dict = new Map();
+      snap.docs.forEach(d => { const t = d.data(); if (t && t.term) dict.set(keyOf(t), t); });
+      updateCount(false);
+      if (!$("#panel-dict").hidden) renderDict();
+      if (first) { first = false; clearTimeout(done); resolve({ kind: "cloud", save: t => col.doc(docId(t)).set({ ...t, savedAt: t.savedAt || Date.now() }), remove: t => col.doc(docId(t)).delete() }); }
+    }, () => { if (first) { first = false; clearTimeout(done); resolve(null); } });
+  });
+}
+async function saveTerm(t) {
+  const k = keyOf(t); const rec = { ...t, savedAt: Date.now(), box: 0, due: 0 }; dict.set(k, rec); updateCount(true);
+  markActive();
+  try { await store.save(rec); } catch { dict.delete(k); updateCount(false); toast("Не удалось сохранить. Попробуй ещё раз."); }
+}
+async function removeTerm(t) {
+  const k = keyOf(t); const prev = dict.get(k); dict.delete(k); updateCount(false);
+  try { await store.remove(t); } catch { if (prev) dict.set(k, prev); updateCount(false); }
+}
+function updateCount(bump) {
+  const c = $("#dictCount"); c.textContent = String(dict.size);
+  if (bump && !reduced) { c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
+}
+$("#saveAll").onclick = async () => {
+  let n = 0; for (const t of current.terms) if (!dict.has(keyOf(t))) { await saveTerm(t); n++; }
+  renderResult(); toast(n ? "Добавлено в словарь: " + n : "Все термины уже в словаре");
+};
+
+/* ---------- Интервальное повторение (система Лейтнера, как в Anki) ---------- */
+const DAYS = [0, 1, 3, 7, 14, 30];
+const isDue = t => !t.due || t.due <= Date.now();
+const dueList = () => [...dict.values()].filter(isDue);
+function grade(t, ok) {
+  const k = keyOf(t), d = dict.get(k);
+  if (!d) return;
+  const box = ok ? Math.min((d.box || 0) + 1, 5) : 1;
+  // верно — следующий повтор через 1/3/7/14/30 дней; ошибка — термин остаётся в «Повторить сегодня»
+  const upd = { ...d, box, due: ok ? Date.now() + DAYS[box] * 864e5 - 2 * 36e5 : Date.now() };
+  dict.set(k, upd); markActive();
+  Promise.resolve(store.save(upd)).catch(() => {});
+}
+function levelDots(box) {
+  const w = el("span", "lvl"); w.setAttribute("aria-label", "Уровень " + (box || 0) + " из 5");
+  for (let i = 1; i <= 5; i++) w.append(el("i", i <= (box || 0) ? "on" : ""));
+  return w;
+}
+$("#dueGo").onclick = () => startQuiz(dueList());
+
+/* ---------- Экспорт для Quizlet / Anki ---------- */
+$("#exportBtn").onclick = async () => {
+  if (!downloads) return;
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const rows = [["term", "definition"], ...[...dict.values()].map(t => [t.term, t.ru + " / " + t.kz + " — " + t.explanation])];
+  try { await downloads.save({ filename: "triterm-slovar.csv", data: "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") }); toast("Файл сохранён. Импортируй его в Quizlet или Anki."); }
+  catch (e) { if (!e || e.code !== "cancelled") toast("Файл не сохранён"); }
+};
+
+let dictSubject = "Все", flipMode = false;
+$("#modeList").onclick = () => { flipMode = false; renderDict(); };
+$("#modeFlip").onclick = () => { flipMode = true; renderDict(); };
+function flipCard(t, i) {
+  const f = el("button", "flip"); f.type = "button"; f.style.setProperty("--i", i); f.setAttribute("aria-label", t.term + ": нажми, чтобы перевернуть");
+  const inn = el("div", "in");
+  const fr = el("div", "face front"); fr.append(el("h3", null, t.term), el("small", null, "Вспомни перевод и нажми"));
+  const bk = el("div", "face back");
+  const langs = el("div", "langs");
+  const ru = el("span", "lng ru"); ru.append(el("small", null, "RU"), document.createTextNode(t.ru));
+  const kz = el("span", "lng kz"); kz.append(el("small", null, "KZ"), document.createTextNode(t.kz));
+  langs.append(ru, kz); bk.append(langs, el("p", null, t.explanation));
+  inn.append(fr, bk); f.append(inn);
+  f.onclick = () => f.classList.toggle("turned");
+  return f;
+}
+function renderDict() {
+  $("#modeList").setAttribute("aria-pressed", String(!flipMode)); $("#modeFlip").setAttribute("aria-pressed", String(flipMode));
+  const f = $("#dictFilter"); f.replaceChildren();
+  ["Все", ...SUBJECTS].forEach(s => {
+    const b = el("button", "chip", s); b.type = "button"; b.setAttribute("aria-pressed", String(s === dictSubject));
+    b.onclick = () => { dictSubject = s; renderDict(); };
+    f.append(b);
+  });
+  $("#storeNote").textContent = store && store.kind === "cloud"
+    ? "Словарь хранится в твоём аккаунте. Его видишь только ты, на любом устройстве."
+    : "Словарь хранится в этом браузере. Другие люди его не видят.";
+  const q = $("#dictSearch").value.trim().toLowerCase();
+  const items = [...dict.values()]
+    .filter(t => dictSubject === "Все" || t.subject === dictSubject)
+    .filter(t => !q || [t.term, t.ru, t.kz].some(v => String(v).toLowerCase().includes(q)))
+    .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  const box = $("#dictCards"); box.replaceChildren();
+  if (!dict.size) {
+    const e = el("div", "empty"); e.style.gridColumn = "1 / -1";
+    e.append(el("b", null, "Словарь пока пустой"), document.createTextNode("Разбери абзац и нажми «+ В словарь» у нужных терминов."));
+    const go = el("button", "btn", "Перейти к разбору"); go.style.marginTop = "14px"; go.onclick = () => showTab("parse"); e.append(el("br"), go);
+    box.append(e);
+  } else if (!items.length) {
+    const e = el("div", "empty", "Ничего не найдено. Попробуй другое слово или предмет."); e.style.gridColumn = "1 / -1"; box.append(e);
+  } else {
+    items.forEach((t, i) => box.append(flipMode ? flipCard(t, i) : termCard(t, i, { remove: true, showSubject: true })));
+  }
+  $("#dictActions").hidden = dict.size === 0;
+  $("#exportBtn").hidden = !downloads || dict.size === 0;
+  const due = dueList().length;
+  $("#dueBox").hidden = due === 0;
+  const learned = [...dict.values()].filter(t => (t.box || 0) >= 3).length, st = streak();
+  $("#stTotal").textContent = dict.size; $("#stLearned").textContent = learned; $("#stStreak").textContent = st;
+  $("#stStreakL").textContent = plural(st, "день", "дня", "дней") + " подряд";
+  $("#dueTitle").textContent = "Повторить сегодня: " + due + " " + plural(due, "термин", "термина", "терминов");
+}
+$("#dictSearch").addEventListener("input", renderDict);
+
+/* ---------- Тест ---------- */
+let quiz = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KIND = ["Перевод на казахский", "Смысл термина", "Перевод на английский"];
+function makeQuestion(t, pool, kind) {
+  const others = shuffle(pool.filter(x => x.term.toLowerCase() !== t.term.toLowerCase()));
+  const pick = f => { const seen = new Set([f(t)]); const out = []; for (const o of others) { const v = f(o); if (v && !seen.has(v)) { seen.add(v); out.push(v); } if (out.length === 3) break; } return out; };
+  let q, right, wrong;
+  if (kind === 0) { q = "Как по-казахски «" + t.term + "»?"; right = t.kz; wrong = pick(x => x.kz); }
+  else if (kind === 1) { q = "Что означает «" + t.term + "»?"; right = t.explanation; wrong = pick(x => x.explanation); }
+  else { q = "Как по-английски «" + t.ru + "»?"; right = t.term; wrong = pick(x => x.term); }
+  return { q, kind, right, options: shuffle([right, ...wrong]), t, res: null };
+}
+function startQuiz(terms) {
+  if (!terms.length) { quiz = null; showTab("quiz"); renderQuizStart(); return; }
+  const subjPool = ALL_SAMPLE_TERMS.filter(x => terms.some(t => t.subject === x.subject));
+  const pool = [...terms, ...subjPool, ...ALL_SAMPLE_TERMS];
+  const uniq = [...new Map(terms.map(t => [keyOf(t), t])).values()];
+  const order = shuffle(uniq); const combos = [];
+  for (let round = 0; round < 3 && combos.length < 5; round++)
+    order.forEach((t, i) => { if (combos.length < 5) combos.push([t, (i + round) % 3]); });
+  quiz = { items: combos.map(([t, k]) => makeQuestion(t, pool, k)), i: 0, score: 0, wrong: [], answered: false, source: uniq };
+  showTab("quiz"); renderQuiz();
+}
+function renderQuizStart() {
+  const box = $("#quizBox"); box.replaceChildren();
+  const e = el("div", "result");
+  e.append(el("h3", null, "Тест из 5 вопросов"), el("p", null, "Перевод на казахский, смысл термина и обратный перевод на английский. Сразу видно, где ошибся и почему."));
+  const r = el("div", "actions"); r.style.justifyContent = "center"; r.style.marginTop = "10px";
+  const b1 = el("button", "btn", "По последнему разбору"); b1.disabled = !current.terms.length; b1.onclick = () => startQuiz(current.terms);
+  const b2 = el("button", "btn sec", "По словарю"); b2.disabled = !dict.size; b2.onclick = () => startQuiz([...dict.values()]);
+  r.append(b1, b2); e.append(r); box.append(e);
+}
+function renderQuiz() {
+  const box = $("#quizBox"); box.replaceChildren();
+  if (quiz.i >= quiz.items.length) return renderQuizEnd();
+  const it = quiz.items[quiz.i];
+  const top = el("div", "qtop");
+  const dots = el("div", "dots"); dots.setAttribute("aria-hidden", "true");
+  quiz.items.forEach((x, j) => dots.append(el("span", "dot" + (x.res === true ? " ok" : x.res === false ? " no" : j === quiz.i ? " cur" : ""))));
+  top.append(dots, el("span", null, (quiz.i + 1) + " / " + quiz.items.length));
+  const opts = el("div", "opts");
+  const fb = el("div", "fb"); fb.hidden = true;
+  const next = el("button", "btn", quiz.i + 1 < quiz.items.length ? "Дальше →" : "Посмотреть результат"); next.hidden = true;
+  next.onclick = () => { quiz.i++; renderQuiz(); };
+  quiz.answered = false;
+  it.options.forEach((o, j) => {
+    const b = el("button", "opt"); b.type = "button"; b.append(el("span", "k", "ABCD"[j]), el("span", null, o));
+    b.onclick = () => {
+      if (quiz.answered) return; quiz.answered = true;
+      const ok = o === it.right; it.res = ok;
+      if (ok) quiz.score++; else if (!quiz.wrong.includes(it.t)) quiz.wrong.push(it.t);
+      grade(it.t, ok); // двигаем термин по уровням повторения, если он в словаре
+      [...opts.children].forEach((x, xi) => { x.disabled = true; const isRight = it.options[xi] === it.right; if (isRight) x.classList.add("right"); else if (x !== b) x.classList.add("dim"); });
+      if (!ok) b.classList.add("wrong");
+      fb.hidden = false; fb.className = "fb" + (ok ? "" : " no"); fb.replaceChildren();
+      fb.append(el("b", null, ok ? "Верно! " : "Не совсем. "), document.createTextNode(it.t.term + " — " + it.t.ru + " / " + it.t.kz + ". " + it.t.explanation));
+      [...dots.children][quiz.i].className = "dot " + (ok ? "ok" : "no");
+      next.hidden = false; next.focus({ preventScroll: true });
+    };
+    opts.append(b);
+  });
+  box.append(top, el("span", "kind", KIND[it.kind]), el("p", "qtext", it.q), opts, fb, next);
+  const keys = el("p", "keys"); keys.innerHTML = "Клавиши: <kbd>1</kbd>–<kbd>4</kbd> ответ, <kbd>Enter</kbd> дальше"; box.append(keys);
+}
+function renderQuizEnd() {
+  const box = $("#quizBox"); box.replaceChildren();
+  const n = quiz.items.length, s = quiz.score, C = 2 * Math.PI * 58;
+  const wrap = el("div", "result");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 140 140"); svg.setAttribute("class", "ring"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", s + " из " + n);
+  const mk = (cls) => { const c = document.createElementNS(svg.namespaceURI, "circle"); c.setAttribute("cx", 70); c.setAttribute("cy", 70); c.setAttribute("r", 58); c.setAttribute("class", cls); return c; };
+  const track = mk("track"), val = mk("val"); val.style.strokeDasharray = C; val.style.strokeDashoffset = C;
+  const tx = document.createElementNS(svg.namespaceURI, "text"); tx.setAttribute("x", 70); tx.setAttribute("y", 81); tx.setAttribute("text-anchor", "middle"); tx.textContent = s + "/" + n;
+  svg.append(track, val, tx); wrap.append(svg);
+  requestAnimationFrame(() => requestAnimationFrame(() => { val.style.strokeDashoffset = C * (1 - s / n); }));
+  const title = s === n ? "Идеально!" : s >= n - 1 ? "Отлично!" : s >= n / 2 ? "Хорошо, ещё немного" : "Стоит повторить";
+  wrap.append(el("h3", null, title), el("p", null, quiz.wrong.length ? "Ошибки были в терминах: " + quiz.wrong.map(t => t.term).join(", ") + "." : "Все термины на месте. Добавь новые из следующего параграфа."));
+  const r = el("div", "actions"); r.style.justifyContent = "center"; r.style.marginTop = "8px";
+  if (quiz.wrong.length) { const b = el("button", "btn", "Повторить ошибки"); const w = quiz.wrong.slice(); b.onclick = () => startQuiz(w); r.append(b); }
+  const again = el("button", "btn sec", "Новый тест"); const src = quiz.source; again.onclick = () => startQuiz(src); r.append(again);
+  const toParse = el("button", "link", "Разобрать другой текст"); toParse.onclick = () => showTab("parse"); r.append(toParse);
+  wrap.append(r); box.append(wrap);
+  if (s >= n - 1) confetti();
+}
+document.addEventListener("keydown", e => {
+  if ($("#panel-quiz").hidden || !quiz || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName)) return;
+  const n = "1234".indexOf(e.key) >= 0 ? "1234".indexOf(e.key) : "abcd".indexOf(e.key.toLowerCase());
+  const opts = [...document.querySelectorAll("#quizBox .opt")];
+  if (n >= 0 && e.key.length === 1 && opts[n] && !opts[n].disabled) { e.preventDefault(); opts[n].click(); return; }
+  if (e.key === "Enter" && quiz.answered && document.activeElement && !document.activeElement.classList.contains("btn")) {
+    const nx = [...document.querySelectorAll("#quizBox .btn")].pop(); if (nx && !nx.hidden) { e.preventDefault(); nx.click(); }
+  }
+});
+$("#quizFromResult").onclick = () => startQuiz(current.terms);
+$("#quizFromDict").onclick = () => startQuiz([...dict.values()]);
+
+/* ---------- Конфетти для хорошего результата ---------- */
+function confetti() {
+  if (reduced) return;
+  const cv = $("#confetti"); cv.hidden = false; const dpr = devicePixelRatio || 1;
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const colors = ["#00AFCA", "#FEC50C", "#0A6E80", "#7FE3F2", "#F6C343"];
+  const ps = Array.from({ length: 120 }, () => ({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - .5) * 12, vy: Math.random() * -12 - 4, s: 4 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[Math.floor(Math.random() * colors.length)] }));
+  const t0 = performance.now();
+  (function frame(t) {
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); g.restore(); });
+    if (t - t0 < 2200) requestAnimationFrame(frame); else { g.clearRect(0, 0, innerWidth, innerHeight); cv.hidden = true; }
+  })(t0);
+}
+
+/* ---------- Старт: открываемся с готовым примером ---------- */
+renderSubjects();
+$("#src").value = SAMPLES["Физика"].text; updateChars();
+showSample("Физика");
+store = makeLocalStore(); updateCount(false);
+
+(async () => {
+  if (!window.claude || !window.claude.use) return;
+  const [s, t, d] = await Promise.all(["sample", "tts", "downloads"].map(n => window.claude.use(n).catch(() => null)));
+  sample = s; tts = t; downloads = d;
+  if (sample) { try { imgCaps = (await sample.limits()).images || null; } catch { imgCaps = null; } }
+  if (imgCaps) { $("#photoBtn").hidden = false; if (imgCaps.mediaTypes) $("#photoInput").accept = imgCaps.mediaTypes.join(","); }
+  if (sample || tts) renderResult();
+  try {
+    const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+    const uid = user ? await user.id() : null;
+    if (db && uid) {
+      const cloud = await makeCloudStore(db, uid);
+      if (cloud) {
+        const local = lsRead(); store = cloud;
+        for (const t2 of local) { if (t2 && t2.term && !dict.has(keyOf(t2))) { try { await cloud.save(t2); } catch {} } }
+        updateCount(false); renderResult();
+      }
+    }
+  } catch {}
+})();
+})();
+</script>
+
+</body>
+</html>
